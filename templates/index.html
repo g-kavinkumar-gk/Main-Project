@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAT-CT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=1.3">
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- Auth Screen -->
+        <div id="auth-screen" class="screen active">
+            <div class="glass-card auth-card">
+                <h1 class="logo-text">CHAT-CT A Secure Chat Application </h1>
+                <div class="tabs">
+                    <div class="tab active" onclick="switchAuthTab('login')">Login</div>
+                    <div class="tab" onclick="switchAuthTab('register')">Register</div>
+                </div>
+
+                <form id="login-form" class="auth-form active">
+                    <input type="text" id="login-user-id" placeholder="User ID" required>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                    <button type="submit" class="btn-primary">Enter</button>
+                </form>
+
+                <form id="register-form" class="auth-form">
+                    <input type="text" id="reg-user-id" placeholder="Choose User ID" required>
+                    <input type="text" id="reg-display-name" placeholder="Display Name" required>
+                    <input type="password" id="reg-password" placeholder="Password" required>
+                    <button type="submit" class="btn-primary">Join</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chat-screen" class="screen">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="user-profile" style="justify-content: space-between; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar" id="current-user-avatar">AG</div>
+                            <div class="user-info">
+                                <span id="current-display-name">User</span>
+                                <span id="current-user-id-display" class="sub-text">@user</span>
+                            </div>
+                        </div>
+                        <div class="account-actions" style="position: relative;">
+                            <button class="btn-icon" id="account-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                            <div class="account-menu hidden" id="account-menu">
+                                <div class="account-option" id="menu-profile"><i class="fas fa-user"></i> Profile</div>
+                                <div class="account-option" id="menu-settings"><i class="fas fa-cog"></i> Settings</div>
+                                <div class="account-option text-danger" id="menu-logout"><i
+                                        class="fas fa-sign-out-alt"></i> Logout</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="user-search-input" placeholder="Search users (use @ for ID)...">
+                </div>
+                <div id="users-list" class="users-list">
+                    <!-- User items will go here -->
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div id="chat-placeholder" class="chat-placeholder">
+                    <div class="placeholder-content">
+                        <i class="fas fa-paper-plane"></i>
+                        <h3>Select a chat to start messaging</h3>
+                    </div>
+                </div>
+
+                <div id="active-chat-container" class="active-chat-container hidden">
+                    <div class="chat-header" id="chat-header">
+                        <div class="chat-info" id="chat-header-info" style="cursor: pointer;">
+                            <span id="chat-with-name">User Name</span>
+                        </div>
+                        <div class="chat-actions">
+                            <div class="header-menu-container" style="position: relative;">
+                                <button class="btn-icon" id="header-menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                <div class="header-dropdown hidden" id="header-dropdown">
+                                    <div class="dropdown-option" id="header-menu-info"><i
+                                            class="fas fa-info-circle"></i> User Info</div>
+                                    <div class="dropdown-option" id="header-menu-mute"><i class="fas fa-bell-slash"></i>
+                                        Mute</div>
+                                    <div class="dropdown-option" id="header-menu-select"><i
+                                            class="fas fa-check-double"></i> Select Messages</div>
+                                    <div class="dropdown-option text-danger" id="header-menu-clear"><i
+                                            class="fas fa-trash-alt"></i> Clear Chat</div>
+                                    <div class="dropdown-option text-danger" id="header-menu-block"><i
+                                            class="fas fa-ban"></i> Block</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selection Action Bar -->
+                    <div id="selection-action-bar" class="selection-action-bar hidden">
+                        <div class="selection-info">
+                            <button class="btn-icon" id="cancel-selection-btn"><i class="fas fa-times"></i></button>
+                            <span id="selected-count">0</span> Selected
+                        </div>
+                        <div class="selection-actions">
+                            <button class="btn-icon" id="bulk-forward-btn" title="Forward"><i
+                                    class="fas fa-share"></i></button>
+                            <button class="btn-icon text-danger" id="bulk-delete-btn" title="Delete"><i
+                                    class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+
+
+                    <div id="messages-container" class="messages-container">
+                        <!-- Messages go here -->
+                    </div>
+
+                    <div class="input-area">
+                        <div class="attachment-menu hidden" id="attachment-menu">
+                            <label for="file-input" class="attach-option">
+                                <i class="fas fa-file"></i> Document
+                            </label>
+                            <label for="image-input" class="attach-option">
+                                <i class="fas fa-image"></i> Image
+                            </label>
+                            <div class="attach-option" id="stego-option-btn">
+                                <i class="fas fa-user-secret"></i> Steganography
+                            </div>
+                        </div>
+
+                        <button class="btn-icon" id="attach-btn"><i class="fas fa-paperclip"></i></button>
+                        <input type="text" id="message-input" placeholder="Type a message...">
+
+                        <!-- Send Mode Menu -->
+                        <div class="send-mode-menu hidden" id="send-mode-menu">
+                            <div class="mode-option active" data-mode="standard">
+                                <i class="fas fa-paper-plane"></i> Standard
+                            </div>
+                            <div class="mode-option" data-mode="stego_manual">
+                                <i class="fas fa-user-secret"></i> Steganography
+                            </div>
+                            <div class="mode-option" data-mode="stego_ai">
+                                <i class="fas fa-wand-magic-sparkles"></i> AI Steganography
+                            </div>
+                        </div>
+
+                        <button class="btn-icon send-btn" id="send-btn" title="Long press for modes"><i
+                                class="fas fa-paper-plane" id="send-icon"></i></button>
+
+                        <input type="file" id="file-input" hidden>
+                        <input type="file" id="image-input" accept="image/*" hidden>
+                        <input type="file" id="stego-direct-file-input" accept="image/*" hidden>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Steganography Modal -->
+    <div id="stego-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal">&times;</span>
+            <h2>Send Hidden Message</h2>
+            <p>Select a cover image and type your secret message.</p>
+            <input type="file" id="stego-cover-image" accept="image/*">
+            <textarea id="stego-text" placeholder="Secret message..."></textarea>
+            <button id="stego-send-btn" class="btn-primary">Embed & Send</button>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal">&times;</span>
+            <h2>User Profile</h2>
+            <div style="text-align: center;">
+                <div class="avatar" id="profile-modal-avatar"
+                    style="width: 80px; height: 80px; font-size: 30px; margin: 0 auto 15px;">AG</div>
+                <h3 id="profile-modal-name" style="margin: 0 0 5px 0;">Name</h3>
+                <p id="profile-modal-id" class="sub-text" style="margin: 0;">@id</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reveal Modal -->
+    <div id="reveal-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal">&times;</span>
+            <h2>Secret Message</h2>
+            <div id="revealed-content" class="revealed-box"></div>
+        </div>
+    </div>
+
+    <!-- Forward Modal -->
+    <div id="forward-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal">&times;</span>
+            <h2>Forward Message</h2>
+            <div class="search-bar" style="padding: 10px 0;">
+                <input type="text" id="forward-search-input" placeholder="Search users to forward..."
+                    style="width: 100%;">
+            </div>
+            <div id="forward-users-list" class="users-list" style="max-height: 250px; overflow-y: auto;">
+                <!-- User items for forwarding -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Info Modal -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal">&times;</span>
+            <h2>Message Info</h2>
+            <div id="info-content" style="display: flex; flex-direction: column; gap: 10px;">
+                <p><strong>Timestamp:</strong> <span id="info-time"></span></p>
+                <p><strong>Status:</strong> <span id="info-status"></span></p>
+                <p><strong>Sender:</strong> <span id="info-sender"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content glass-card settings-layout"
+            style="max-width: 750px; padding: 0; display: flex; flex-direction: row; height: 500px; width: 90%;">
+            <!-- Sidebar -->
+            <div class="settings-sidebar">
+                <h3 style="padding: 20px; border-bottom: 1px solid var(--glass-border); margin: 0;">Settings</h3>
+                <ul class="settings-tabs">
+                    <li class="settings-tab active" data-target="settings-profile"><i class="fas fa-user-circle"></i>
+                        Profile</li>
+                    <li class="settings-tab" data-target="settings-security"><i class="fas fa-shield-alt"></i> Security
+                    </li>
+                    <li class="settings-tab" data-target="settings-account"><i class="fas fa-user-cog"></i> Account</li>
+                    <li class="settings-tab" data-target="settings-appearance"><i class="fas fa-palette"></i> Appearance
+                    </li>
+                </ul>
+                <div style="margin-top: auto; padding: 10px; border-top: 1px solid var(--glass-border);">
+                    <div id="settings-logout-btn" class="settings-tab logout-item"
+                        style="color: #ff4d4d; cursor: pointer;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="settings-content-area">
+                <span class="close-modal"
+                    style="position: absolute; right: 15px; top: 15px; z-index: 10;">&times;</span>
+
+                <!-- Profile Tab -->
+                <div id="settings-profile" class="settings-pane active">
+                    <h2><i class="fas fa-user-edit"></i> Edit Profile</h2>
+                    <div class="input-group">
+                        <label>Display Name</label>
+                        <input type="text" id="settings-display-name" class="glass-input">
+                    </div>
+                    <button id="settings-save-profile" class="btn-primary" style="margin-top: 10px;">Save
+                        Profile</button>
+                    <div id="settings-profile-msg" style="margin-top: 10px; color: #4ade80; display: none;">Saved!</div>
+                </div>
+
+                <!-- Security Tab -->
+                <div id="settings-security" class="settings-pane">
+                    <h2><i class="fas fa-user-shield"></i> Security Options</h2>
+
+                    <div
+                        style="margin-bottom: 30px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--glass-border);">
+                        <h3 style="margin-top: 0; font-size: 1rem; color: var(--primary-color);">Steganography Passcode
+                            Lock</h3>
+                        <p class="sub-text" style="font-size: 0.8rem; margin-bottom: 15px;">Ask for a 4-digit code
+                            before revealing secret messages.</p>
+
+                        <div class="input-group"
+                            style="flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                            <label for="settings-stego-enabled" style="margin: 0; cursor: pointer;">Enable Passcode
+                                Lock</label>
+                            <label class="switch">
+                                <input type="checkbox" id="settings-stego-enabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div id="stego-passcode-config" class="hidden">
+                            <div class="input-group"
+                                style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <label style="width: 150px; margin: 0;">Current Passcode</label>
+                                <input type="password" id="settings-stego-old-passcode" class="glass-input"
+                                    maxlength="4" placeholder="••••" style="flex: 1; max-width: 150px;">
+                            </div>
+                            <div class="input-group"
+                                style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <label style="width: 150px; margin: 0;">New Passcode</label>
+                                <input type="password" id="settings-stego-passcode" class="glass-input" maxlength="4"
+                                    placeholder="••••" style="flex: 1; max-width: 150px;">
+                            </div>
+                        </div>
+
+                        <button id="settings-save-stego" class="btn-primary"
+                            style="margin-top: 5px; font-size: 0.85rem; padding: 8px 15px;">Update Security
+                            Lock</button>
+                        <div id="settings-stego-msg"
+                            style="margin-top: 8px; color: #4ade80; font-size: 0.85rem; display: none;">Settings
+                            Updated!</div>
+                    </div>
+
+                    <h3>Change Account Password</h3>
+                    <div class="input-group"
+                        style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <label style="width: 140px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-lock-open" style="font-size: 0.8rem; color: var(--primary-color);"></i>
+                            Current Pass
+                        </label>
+                        <input type="password" id="settings-old-password" class="glass-input"
+                            style="flex: 1; max-width: 250px;">
+                    </div>
+                    <div class="input-group"
+                        style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                        <label style="width: 140px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-lock" style="font-size: 0.8rem; color: var(--primary-color);"></i>
+                            New Password
+                        </label>
+                        <input type="password" id="settings-new-password" class="glass-input"
+                            style="flex: 1; max-width: 250px;">
+                    </div>
+                    <div style="margin-left: 155px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="toggle-all-passwords"
+                            onchange="const type=this.checked?'text':'password';document.getElementById('settings-old-password').type=type;document.getElementById('settings-new-password').type=type;"
+                            style="width: 16px; height: 16px; cursor: pointer;">
+                        <label for="toggle-all-passwords"
+                            style="font-size: 0.85rem; color: var(--sub-text); cursor: pointer; user-select: none;">Show
+                            Passwords</label>
+                    </div>
+                    <button id="settings-save-security" class="btn-primary" style="margin-top: 10px;">Change
+                        Password</button>
+                    <div id="settings-security-msg" style="margin-top: 10px; color: #4ade80; display: none;">Password
+                        Changed!</div>
+                </div>
+
+                <!-- Account Tab -->
+                <div id="settings-account" class="settings-pane">
+                    <h2><i class="fas fa-id-card"></i> Account Details</h2>
+                    <div class="account-detail-box glass-input" style="margin-bottom: 15px;">
+                        <span class="sub-text">User ID</span>
+                        <div id="settings-user-id" style="font-size: 1.1rem; font-weight: bold; margin-top: 5px;"></div>
+                    </div>
+                    <div class="account-detail-box glass-input">
+                        <span class="sub-text">Account Number (Database ID)</span>
+                        <div id="settings-account-number"
+                            style="font-size: 1.1rem; font-weight: bold; margin-top: 5px; color: var(--primary-color);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appearance Tab -->
+                <div id="settings-appearance" class="settings-pane">
+                    <h2><i class="fas fa-paint-brush"></i> Appearance</h2>
+                    <p class="sub-text" style="margin-bottom: 15px;">Choose your accent color:</p>
+                    <div class="theme-picker" style="display: flex; gap: 10px;">
+                        <div class="theme-color" data-color="#7c3aed"
+                            style="background: #7c3aed; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                        </div>
+                        <div class="theme-color" data-color="#3b82f6"
+                            style="background: #3b82f6; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                        </div>
+                        <div class="theme-color" data-color="#10b981"
+                            style="background: #10b981; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                        </div>
+                        <div class="theme-color" data-color="#ec4899"
+                            style="background: #ec4899; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Viewer Modal -->
+    <div id="image-viewer-modal" class="modal" style="background-color: rgba(0,0,0,0.9); flex-direction: column;">
+        <span class="close-modal" id="close-viewer"
+            style="color: white; font-size: 35px; top: 20px; right: 30px;">&times;</span>
+        <img id="viewer-img" src="" alt="Full Screen Image"
+            style="max-width: 90vw; max-height: 90vh; border-radius: 8px;">
+        <div id="viewer-reveal-overlay" class="reveal-overlay hidden">
+            <div class="glass-card" style="padding: 20px; min-width: 200px; text-align: center;">
+                <h3 style="margin-top: 0; color: var(--primary-color);">Secret Message</h3>
+                <div id="viewer-revealed-content" style="margin: 15px 0; line-height: 1.5; font-size: 1.1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="/static/js/main.js?v=1.3"></script>
+
+    <!-- Passcode Modal (at the end for max priority) -->
+    <div id="passcode-modal" class="modal" style="z-index: 99999;">
+        <div class="modal-content glass-card"
+            style="max-width: 240px; text-align: center; padding: 20px; border-radius: 16px; border: 1px solid var(--glass-border);">
+            <span class="close-modal" style="top: 8px; right: 12px; font-size: 20px;">&times;</span>
+
+            <div style="margin-bottom: 12px;">
+                <i class="fas fa-key" style="color: var(--primary-color); font-size: 0.9rem; opacity: 0.7;"></i>
+            </div>
+
+            <h3 style="margin: 0 0 5px; font-size: 1.1rem; font-weight: 600;">Verification</h3>
+            <p style="font-size: 0.8rem; color: var(--sub-text); margin-bottom: 15px;">Secure Access Required</p>
+
+            <div
+                style="margin-bottom: 15px; position: relative; display: flex; align-items: center; justify-content: center;">
+                <input type="password" id="passcode-input" class="glass-input" maxlength="4"
+                    style="font-size: 1.5rem; text-align: center; width: 110px; letter-spacing: 6px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.05);"
+                    placeholder="••••">
+                <button id="toggle-passcode-view" class="btn-icon"
+                    style="position: absolute; right: 25px; background: none; border: none; color: var(--sub-text); cursor: pointer; padding: 5px;">
+                    <i class="fas fa-eye" id="passcode-eye-icon"></i>
+                </button>
+            </div>
+
+            <button id="passcode-submit-btn" class="btn-primary"
+                style="width: 100%; padding: 8px; border-radius: 6px; font-size: 0.9rem; letter-spacing: 1px;">UNLOCK</button>
+            <div id="passcode-error"
+                style="color: #ff4d4d; margin-top: 10px; font-size: 0.75rem; display: none; font-weight: 500;">Invalid
+                Passcode</div>
+        </div>
+    </div>
+</body>
+
+</html>
